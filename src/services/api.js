@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'https://blog-backend-app-1.onrender.com/api',
+    baseURL: import.meta.env.VITE_API_URL || 'https://blog-backend-app-reddit.onrender.com',
     headers: { 'Content-Type': 'application/json' }
 });
 
@@ -11,6 +11,9 @@ api.interceptors.request.use((config) => {
         config.headers.Authorization = `Bearer ${token}`;
     } else {
         delete config.headers.Authorization;
+    }
+    if (config.data instanceof FormData) {
+        delete config.headers['Content-Type'];
     }
     return config;
 });

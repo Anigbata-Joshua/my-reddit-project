@@ -8,22 +8,26 @@ export default function CreatePostForm({
     error,
     imagePreview,
     fileInputRef,
+    isSubmitting = false,
+    communityId = '',
     onTitleChange,
     onBodyChange,
     onPublish,
     onImageSelect,
     onImageRemove,
 }) {
+    const isReadyToPost = title.trim().length > 0 && Boolean(communityId) && !isSubmitting;
+
     return (
         <form onSubmit={onPublish} className="space-y-4">
             <div className="relative">
                 <input
                     type="text"
-                    placeholder="Title*"
+                    placeholder="Title (required)*"
                     maxLength={300}
                     value={title}
                     onChange={(event) => onTitleChange(event.target.value)}
-                    className="w-full border-none p-0 text-xl font-medium tracking-tight text-black placeholder-gray-400 focus:outline-none focus:ring-0"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-lg font-medium tracking-tight text-black placeholder-gray-400 focus:border-gray-400 focus:outline-none transition shadow-xs"
                     required
                 />
             </div>
@@ -44,7 +48,7 @@ export default function CreatePostForm({
                     rows={8}
                     value={body}
                     onChange={(event) => onBodyChange(event.target.value)}
-                    className="w-full resize-none border-none p-0 text-sm leading-relaxed text-black placeholder-gray-400 focus:outline-none focus:ring-0"
+                    className="w-full resize-none rounded-xl border border-gray-200 p-4 text-sm leading-relaxed text-black placeholder-gray-400 focus:border-gray-400 focus:outline-none transition shadow-xs"
                 />
 
                 <PostToolBar onAddImage={() => fileInputRef.current?.click()} />
@@ -56,7 +60,14 @@ export default function CreatePostForm({
                 />
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-4">
+            <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+                {error && <p className="text-xs font-medium text-red-500 mr-auto">{error}</p>}
+                {!title.trim() && !error && (
+                    <span className="text-xs text-gray-400 mr-auto">Enter a title to enable posting</span>
+                )}
+                {!communityId && title.trim() && !error && (
+                    <span className="text-xs text-amber-600 mr-auto">Please select a community above</span>
+                )}
                 <button
                     type="button"
                     className="cursor-not-allowed rounded-full bg-gray-50 px-4 py-2 text-xs font-bold text-gray-400 transition-colors"
@@ -64,17 +75,16 @@ export default function CreatePostForm({
                 >
                     Save Draft
                 </button>
-                {error && <p className="text-xs text-red-500">{error}</p>}
                 <button
                     type="submit"
-                    disabled={!title.trim()}
-                    className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
-                        title.trim()
-                            ? 'cursor-pointer bg-black text-white shadow-sm hover:bg-gray-800'
-                            : 'cursor-not-allowed bg-gray-50 text-gray-300'
+                    disabled={!isReadyToPost}
+                    className={`rounded-full px-5 py-2 text-xs font-bold transition-all ${
+                        isReadyToPost
+                            ? 'cursor-pointer bg-orange-600 text-white shadow-sm hover:bg-orange-700'
+                            : 'cursor-not-allowed bg-gray-100 text-gray-400'
                     }`}
                 >
-                    Post
+                    {isSubmitting ? 'Posting...' : 'Post'}
                 </button>
             </div>
         </form>

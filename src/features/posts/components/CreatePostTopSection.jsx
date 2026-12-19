@@ -38,19 +38,10 @@ export default function CreatePostTargetSelector({
             </button>
 
             {isDropdownOpen && (
-                <div className="absolute left-0 z-50 mt-1 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            onSelectTarget?.(`u/${user?.username}`);
-                            setIsDropdownOpen(false);
-                        }}
-                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
-                    >
-                        <span className="text-[10px] text-orange-500">u/</span>
-                        <span>{user?.username || 'Your profile'}</span>
-                    </button>
-
+                <div className="absolute left-0 z-50 mt-1 w-64 max-h-72 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        Choose a Community
+                    </div>
                     {communities.map((community) => (
                         <button
                             key={community.communityId}
@@ -60,10 +51,12 @@ export default function CreatePostTargetSelector({
                                 onSelectCommunity?.(community.communityId);
                                 setIsDropdownOpen(false);
                             }}
-                            className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-gray-800 transition-colors hover:bg-gray-50 cursor-pointer"
                         >
-                            <span className="text-[10px] text-blue-500">r/</span>
-                            <span>{community.name}</span>
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white shrink-0">
+                                {community.name[0]?.toUpperCase() || 'R'}
+                            </span>
+                            <span className="truncate">r/{community.name}</span>
                         </button>
                     ))}
                 </div>

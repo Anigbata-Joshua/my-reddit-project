@@ -13,38 +13,50 @@ export default function CreatePostPage() {
     const [title, setTitle] = useState('');
     const [error, setError] = useState('');
     const [body, setBody] = useState('');
-    const [selectedTarget, setSelectedTarget] = useState(`u/${user?.username}`);
+    const [selectedTarget, setSelectedTarget] = useState('Select a community');
     const [communityId, setCommunityId] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { communities, fetchCommunities } = useCommunityStore();
     const navigate = useNavigate();
     const [image, setImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
     const fileInputRef = useRef(null);
 
-
     useEffect(() => {
         fetchCommunities();
-    }, []);
+    }, [fetchCommunities]);
+
+    // Automatically pre-select first community when communities load
+    useEffect(() => {
+        if (!communityId && communities && communities.length > 0) {
+            setCommunityId(communities[0].communityId);
+            setSelectedTarget(`r/${communities[0].name}`);
+        }
+    }, [communities, communityId]);
 
     const handlePublish = async (e) => {
         e.preventDefault();
-        if (!title.trim()) return setError('Title is required');
-        if (!communityId) return setError('Please select a community');
+        setError('');
 
+        if (!title.trim()) return setError('Please enter a title for your post.');
+        if (!communityId) return setError('Please select a community.');
+
+        setIsSubmitting(true);
         try {
             const formData = new FormData();
-            formData.append('title', title);
-            formData.append('body', body);
+            formData.append('title', title.trim());
+            if (body.trim()) formData.append('body', body.trim());
             formData.append('communityId', communityId);
             if (image) formData.append('image', image);
 
-            await api.post('/post', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            await api.post('/post', formData);
             usePostStore.getState().invalidateCache();
             navigate('/');
-        } catch (error) {
-            setError('Failed to create post. Please try again.');
+        } catch (err) {
+            const msg = err.response?.data?.message || err.message || 'Failed to create post. Please try again.';
+            setError(msg);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -81,6 +93,8 @@ export default function CreatePostPage() {
                         error={error}
                         imagePreview={imagePreview}
                         fileInputRef={fileInputRef}
+                        isSubmitting={isSubmitting}
+                        communityId={communityId}
                         onTitleChange={setTitle}
                         onBodyChange={setBody}
                         onPublish={handlePublish}
